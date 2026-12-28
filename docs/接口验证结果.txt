@@ -1,0 +1,172 @@
+================================================================================================
+No   检查项                                                  期望           实际         结果
+------------------------------------------------------------------------------------------------
+1    未携带 Token 访问业务接口返回 401                               401          401        PASS
+2    密码错误统一提示                                             401          401        PASS
+3    用户不存在同样提示（不泄露账号是否存在）                                 401          401        PASS
+4    管理员登录成功                                              200          200        PASS
+5    管理员权限包含 sys:user:delete                              True         True       PASS
+6    登录返回体不含 password 字段                                  True         True       PASS
+7    普通用户 student 登录成功                                    200          200        PASS
+8    普通用户不含 booking:view-all                              True         True       PASS
+9    场地管理员 approver 登录成功                                  200          200        PASS
+10   场地管理员含 booking:approve 与 booking:view-all            True         True       PASS
+11   普通用户 student2 登录成功                                   200          200        PASS
+12   注册：密码不满足「≥6 位且含字母和数字」返回 400                          400          400        PASS
+13   注册：纯数字密码返回 400                                       400          400        PASS
+14   注册：用户名重复返回 409                                       409          409        PASS
+15   注册成功                                                 200          200        PASS
+16   新用户默认分配最低权限角色 USER                                   True         True       PASS
+17   注册返回不含 password 字段                                   True         True       PASS
+18   登录新注册用户                                              200          200        PASS
+19   新用户仅 6 项权限                                           True         True       PASS
+20   普通用户访问场地管理接口 403                                     403          403        PASS
+21   普通用户访问用户列表 403                                       403          403        PASS
+22   普通用户访问全部预约 403                                       403          403        PASS
+23   普通用户访问角色列表 403                                       403          403        PASS
+24   普通用户查询本人预约 200                                       200          200        PASS
+25   普通用户查询当前权限                                           200          200        PASS
+26   当前用户权限接口返回 roles 与 permissions                       True         True       PASS
+27   用户分页 page=1&size=2                                   200          200        PASS
+28   分页返回 2 条且 total>=4、pages>=2                          True         True       PASS
+29   用户按关键字搜索 keyword=student2                            200          200        PASS
+30   关键字搜索结果只含 student2                                   True         True       PASS
+31   用户按角色筛选 roleCode=APPROVER                            200          200        PASS
+32   角色筛选结果 total=1                                       True         True       PASS
+33   用户按状态筛选 status=1                                     200          200        PASS
+34   状态筛选结果均 status=1                                     True         True       PASS
+35   管理员新增用户（直接分配 APPROVER 角色）                            200          200        PASS
+36   新增用户角色为 APPROVER                                     True         True       PASS
+37   管理员修改用户信息                                            200          200        PASS
+38   修改后姓名为审计员甲                                           True         True       PASS
+39   管理员为用户分配单个角色                                         200          200        PASS
+40   多角色分配生效（ADMIN + USER）                                True         True       PASS
+41   管理员禁用用户                                              200          200        PASS
+42   被禁用用户登录返回 403                                        403          403        PASS
+43   管理员启用用户                                              200          200        PASS
+44   管理员删除用户                                              200          200        PASS
+45   删除当前登录账号被拒绝 400                                      400          400        PASS
+46   删除存在预约记录的用户被拒绝 409                                   409          409        PASS
+47   删除不存在的用户返回 404                                       404          404        PASS
+48   管理员查询角色列表                                            200          200        PASS
+49   角色数量 >= 3 且含 ADMIN/APPROVER/USER                     True         True       PASS
+50   角色返回体包含 permissionIds                                True         True       PASS
+51   管理员查询权限项                                             200          200        PASS
+52   权限数 25 项，粒度到接口级                                      True         True       PASS
+53   角色编码不合法返回 400                                        400          400        PASS
+54   管理员新增角色                                              200          200        PASS
+55   修改角色                                                 200          200        PASS
+56   给角色分配权限                                              200          200        PASS
+57   角色权限分配结果正确                                           True         True       PASS
+58   删除内置角色被拒绝 400                                        400          400        PASS
+59   删除新建角色                                               200          200        PASS
+60   普通用户分页查询场地（类别=教室）                                    200          200        PASS
+61   场地分页 total=2 且每页最多 3 条                               True         True       PASS
+62   场地关键字搜索 keyword=报告厅                                  200          200        PASS
+63   按名称关键字命中 1 个报告厅                                      True         True       PASS
+64   场地按类别筛选 category=报告厅                                 200          200        PASS
+65   类别为报告厅的场地共 2 个（含 1 个停用）                              True         True       PASS
+66   普通用户新增场地 403                                         403          403        PASS
+67   场地开放结束时间早于开始时间返回 400                                 400          400        PASS
+68   场地类别不合法返回 400                                        400          400        PASS
+69   场地管理员新增场地                                            200          200        PASS
+70   场地编号重复返回 409                                         409          409        PASS
+71   场地管理员修改场地（改为停用）                                      200          200        PASS
+72   修改后状态为停用                                             True         True       PASS
+73   删除已有预约记录的场地被拒绝 409                                   409          409        PASS
+74   删除新建场地                                               200          200        PASS
+75   查询不存在的场地返回 404                                       404          404        PASS
+76   分页参数非法（size=0）返回 400                                 400          400        PASS
+77   分页参数非法（size=200 超过上限）返回 400                          400          400        PASS
+78   预约：结束时间早于开始时间返回 400                                  400          400        PASS
+79   预约：人数超过场地容量返回 400                                    400          400        PASS
+80   预约：开始时间早于当前时间返回 400                                  400          400        PASS
+81   预约：时段超出场地开放时间返回 400                                  400          400        PASS
+82   预约：跨天时段返回 400                                        400          400        PASS
+83   预约：缺少标题返回 400                                        400          400        PASS
+84   预约：场地已停用返回 400                                       400          400        PASS
+85   预约：场地不存在返回 404                                       404          404        PASS
+86   普通用户提交预约成功                                           200          200        PASS
+87   新预约初始状态 PENDING 且单号以 BK 开头                           True         True       PASS
+88   返回体带场地名称与申请人姓名                                       True         True       PASS
+89   我的预约分页查询                                             200          200        PASS
+90   我的预约只包含本人数据                                          True         True       PASS
+91   我的预约按状态筛选 status=PENDING                             200          200        PASS
+92   状态筛选结果全部为 PENDING                                    True         True       PASS
+93   我的预约按关键字搜索                                           200          200        PASS
+94   关键字命中刚创建的预约                                          True         True       PASS
+95   非法状态值筛选返回 400                                        400          400        PASS
+96   查询不存在的预约返回 404                                       404          404        PASS
+97   越权查看他人预约详情 403                                       403          403        PASS
+98   越权查看他人预约日志 403                                       403          403        PASS
+99   越权修改他人预约 403                                         403          403        PASS
+100  越权取消他人预约 403                                         403          403        PASS
+101  越权删除他人预约 403                                         403          403        PASS
+102  普通用户无审批权限 403                                        403          403        PASS
+103  场地管理员审批通过                                            200          200        PASS
+104  审批后状态 APPROVED 且记录审批人                                True         True       PASS
+105  重复审批同一预约返回 409                                       409          409        PASS
+106  已通过的预约不可修改 409                                       409          409        PASS
+107  同场地同时段再次提交冲突 409                                     409          409        PASS
+108  他人同场地同时段提交同样冲突 409                                   409          409        PASS
+109  已驳回/已取消才可删除：已通过的预约删除返回 409                           409          409        PASS
+110  申请人取消已通过的预约                                          200          200        PASS
+111  取消后状态 CANCELLED                                      True         True       PASS
+112  已取消的预约不能再次审批 409                                     409          409        PASS
+113  已取消的预约不能核销 409                                       409          409        PASS
+114  已取消的预约可以删除                                           200          200        PASS
+115  删除后查询返回 404                                          404          404        PASS
+116  提交第二张预约单                                             200          200        PASS
+117  本人修改待审批预约                                            200          200        PASS
+118  修改后标题更新且仍为 PENDING                                   True         True       PASS
+119  驳回未填原因返回 400                                         400          400        PASS
+120  场地管理员驳回                                              200          200        PASS
+121  驳回后状态 REJECTED 且记录意见                                 True         True       PASS
+122  已驳回的预约不能审批通过 409                                     409          409        PASS
+123  已驳回的预约不能取消 409                                       409          409        PASS
+124  已驳回的预约可以删除                                           200          200        PASS
+125  提交第三张预约单                                             200          200        PASS
+126  审批第三张预约单                                             200          200        PASS
+127  场地管理员核销（已通过 -> 已完成）                                  200          200        PASS
+128  核销后状态 COMPLETED                                      True         True       PASS
+129  已完成不能再次核销 409                                        409          409        PASS
+130  已完成不能驳回 409                                          409          409        PASS
+131  已完成不能取消 409                                          409          409        PASS
+132  已完成不能删除 409                                          409          409        PASS
+133  查询预约流转日志                                             200          200        PASS
+134  日志依次记录 SUBMIT -> APPROVE -> COMPLETE 且带中文动作名         True         True       PASS
+135  日志包含操作人姓名与状态中文名                                      True         True       PASS
+136  全部预约分页查询（approver）                                   200          200        PASS
+137  全部预约可看到他人数据                                          True         True       PASS
+138  提交第四张预约单（用于权限实时生效验证）                                 200          200        PASS
+139  管理员收回 APPROVER 角色的 booking:approve 权限                200          200        PASS
+140  APPROVER 角色权限已不含 23                                  True         True       PASS
+141  权限收回后：旧 Token 审批立即返回 403（无需重新登录）                     403          403        PASS
+142  权限收回后：/auth/me 实时反映最新权限                              200          200        PASS
+143  me 接口已不含 booking:approve                             True         True       PASS
+144  权限收回后：其他权限仍可用（查看全部预约 200）                            200          200        PASS
+145  管理员恢复 APPROVER 角色全部权限                                200          200        PASS
+146  权限恢复后：同一旧 Token 审批成功（实时生效）                           200          200        PASS
+147  审批后状态 APPROVED                                       True         True       PASS
+148  核销该预约                                                200          200        PASS
+149  tester1 登录获取 Token                                   200          200        PASS
+150  退出前旧 Token 可用                                        200          200        PASS
+151  退出登录                                                 200          200        PASS
+152  退出后旧 Token 调用接口返回 401                                401          401        PASS
+153  退出后旧 Token 查询当前用户返回 401                              401          401        PASS
+154  重新登录获取新 Token                                        200          200        PASS
+155  新 Token 与旧 Token 不同                                  True         True       PASS
+156  新 Token 可正常访问                                        200          200        PASS
+157  管理员禁用 student2                                       200          200        PASS
+158  禁用后旧 Token 立即失效 401                                  401          401        PASS
+159  被禁用账号无法登录 403                                        403          403        PASS
+160  管理员恢复 student2                                       200          200        PASS
+161  恢复后 student2 可重新登录                                   200          200        PASS
+162  访问不存在的接口返回 404 统一结构                                  404          404        PASS
+163  404 响应为 {code,message,data} 结构                       True         True       PASS
+164  非法 JSON 请求体返回 400                                    400          400        PASS
+165  时间格式错误返回 400                                         400          400        PASS
+166  OpenAPI 文档可访问                                        200          200        PASS
+167  Swagger UI 可访问                                       200          200        PASS
+================================================================================================
+合计 167 项，通过 167 项，失败 0 项
