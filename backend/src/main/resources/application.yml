@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campus-venue-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接：库名 campus_venue；账号密码可通过环境变量 DB_USERNAME / DB_PASSWORD 覆盖
+    url: jdbc:mysql://localhost:3306/campus_venue?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:venue}
+    password: ${DB_PASSWORD:venue123}
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 开发期打印 SQL，便于答辩演示时观察实际执行的语句；生产可改为 org.apache.ibatis.logging.nologging.NoLoggingImpl
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+# JWT 配置：secret 为 Base64 编码的 384 位密钥；expire-seconds 为令牌有效期（秒），默认 2 小时
+app:
+  jwt:
+    secret: YjRq3BsSB44eTAiEQ3fPhdsBrErS1t4nKLSiNcYqToz5Z0UQooJ3TIx3zbM4tUTl
+    expire-seconds: 7200
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.wzut.venue: info
