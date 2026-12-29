@@ -2,7 +2,8 @@
 -- 校园场地预约系统 建库脚本  schema.sql
 -- 数据库：MySQL 8.0 及以上（本机实测 MySQL 26.10）
 -- 执行方式（在项目根目录）：
---   mysql -h127.0.0.1 -P3306 -uroot -p < sql/schema.sql
+--   mysql -h127.0.0.1 -P3306 -uroot -p < schema.sql
+--   或在 mysql --commands 提示符内执行 source init.sql（依次加载 schema.sql 与 data.sql）
 -- 说明：
 --   1. 本脚本会重建 campus_venue 库中的 8 张表，请勿在生产库执行；
 --   2. 第 0 步会创建应用专用账号 venue/venue123（需要 root 或有 CREATE USER 权限的账号）；
