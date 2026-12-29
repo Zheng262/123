@@ -23,7 +23,7 @@
 
 | 姓名 | 学号 | 负责模块 | 主要文件 / 目录 |
 | --- | --- | --- | --- |
-| 郑栋泽 | 24219111323 | 全部（个人独立完成）：需求与数据库设计、认证与 RBAC、场地与预约业务、前端演示页、测试与文档 | `backend/src/main/java/com/wzut/venue/`（controller / service / mapper / security / config / entity / dto / vo）、`backend/src/main/resources/application.yml`、`frontend/src/`、`sql/schema.sql`、`sql/data.sql`、`scripts/api_test.py`、`docs/`、`README.md` |
+| 郑栋泽 | 24219111323 | 全部（个人独立完成）：需求与数据库设计、认证与 RBAC、场地与预约业务、前端演示页、测试与文档 | `backend/src/main/java/com/wzut/venue/`（controller / service / mapper / security / config / entity / dto / vo）、`backend/src/main/resources/application.yml`、`frontend/src/`、`schema.sql`、`data.sql`、`verify.py`、`docs/`、`README.md` |
 
 > 本项目为个人作业，上表按实际情况填写；若后续分组，请按成员补充各行。
 
@@ -42,7 +42,7 @@
 | 接口文档 | springdoc-openapi | 2.6.0 | OpenAPI 3 + Swagger UI |
 | 构建工具 | Apache Maven | 3.9.9 | 后端构建 |
 | 前端 | Vue / Vue Router / axios / Vite | 3.5 / 4.4 / 1.7 / 5.4 | 仅演示用，六个页面 |
-| 接口测试 | Python（标准库 urllib） | 3.13 | `scripts/api_test.py`，167 项检查 |
+| 接口测试 | Python（标准库 urllib） | 3.13 | `verify.py`，167 项检查 |
 | 缓存 | 未使用 Redis | — | 令牌失效改用数据库令牌版本号，见 4.4 节说明 |
 
 ## 4. 系统架构
@@ -170,7 +170,7 @@ sequenceDiagram
 | 预约管理 | `booking:reject` | 审批驳回 | √ | √ | |
 | 预约管理 | `booking:complete` | 预约核销 | √ | √ | |
 
-权限矩阵数据在 `sql/data.sql` 中初始化（`sys_role_permission` 共 44 条），运行期可通过角色权限接口修改。
+权限矩阵数据在 `data.sql` 中初始化（`sys_role_permission` 共 44 条），运行期可通过角色权限接口修改。
 
 ### 5.3 权限校验在代码中的实现位置
 
@@ -262,7 +262,7 @@ erDiagram
 | `booking` | 预约单表 | 单号（唯一）、场地、申请人、标题、用途、起止时间、人数、状态、审批人/意见/时间 |
 | `booking_log` | 流转日志 | 预约单每次状态变化的动作、操作人、前后状态、备注，随预约单级联删除 |
 
-建表脚本 `sql/schema.sql`（8 张表、外键、唯一约束、`CHECK` 约束、`created_at/updated_at`），种子数据脚本 `sql/data.sql`（3 角色、25 权限、44 条角色权限、4 个用户、6 个场地、6 张预约单、12 条流转日志）。
+建表脚本 `schema.sql`（8 张表、外键、唯一约束、`CHECK` 约束、`created_at/updated_at`），种子数据脚本 `data.sql`（3 角色、25 权限、44 条角色权限、4 个用户、6 个场地、6 张预约单、12 条流转日志）。
 
 ## 7. 功能清单
 
@@ -289,14 +289,15 @@ erDiagram
 3. **审批为单级**：一个预约单只经过场地管理员一次审批，未实现多级审批或按场地类别路由审批人。
 4. **未做改期/候补**：不支持“改期”“候补排队”“审批前推荐空闲时段”。
 5. **前端仅演示**：只做了菜单/按钮级显示控制与四个业务页面的基本操作，未做表单校验提示美化、未做响应式布局；权限判断仍以后端为准。
-6. **测试以接口自动化脚本为主**：`scripts/api_test.py` 覆盖 167 项，没有独立的 JUnit 单元测试类；脚本运行前需先重置库表（见第 9 节）。
+6. **测试以接口自动化脚本为主**：`verify.py` 覆盖 167 项，没有独立的 JUnit 单元测试类；脚本运行前需先重置库表（见第 9 节）。
 7. **时间规则**：预约必须在同一天内且晚于当前时间；对跨天活动不支持。
 
 ## 8. 接口文档
 
 - **Swagger UI**：启动后端后访问 <http://localhost:8080/swagger-ui.html>，点击右上角 **Authorize**，粘贴登录接口返回的 `token` 即可调试需要权限的接口。
 - **OpenAPI JSON**：<http://localhost:8080/v3/api-docs>
-- **完整接口清单**（34 个接口，含请求/响应示例）：见 [`docs/api.md`](docs/api.md)。
+- **完整接口清单**（34 个接口，含请求/响应示例）：见 [`docs/API.md`](docs/API.md)。
+- **其他文档**：`docs/权限.md`（角色权限矩阵）、`docs/演示.md`（课堂演示与答辩提纲）、`docs/验收.md`（验收步骤）、`docs/test.txt`（回归脚本输出记录）、`docs/prompts.md`（AI 使用说明与核心提示词）。
 
 | 模块 | 方法与路径（前缀 `/api`） |
 | --- | --- |
@@ -311,14 +312,19 @@ erDiagram
 
 ## 9. 本地运行步骤
 
+分步图文式说明另见根目录 [`项目打开与运行说明.txt`](项目打开与运行说明.txt)，与本节内容一致，可直接发给评阅人。
+
 环境要求：JDK 17 及以上（实测 21）、Maven 3.6 及以上（实测 3.9.9）、MySQL 8.0 及以上（实测 26.10）、Node.js 18 及以上（实测 22）。前端可选。
 
 ### 9.1 建库（约 1 分钟）
 
 ```bash
 # 在项目根目录执行；root 密码按你本机实际情况替换 -p 后的输入
-mysql -h127.0.0.1 -P3306 -uroot -p --default-character-set=utf8mb4 < sql/schema.sql
-mysql -h127.0.0.1 -P3306 -uroot -p --default-character-set=utf8mb4 < sql/data.sql
+mysql -h127.0.0.1 -P3306 -uroot -p --default-character-set=utf8mb4 < schema.sql
+mysql -h127.0.0.1 -P3306 -uroot -p --default-character-set=utf8mb4 < data.sql
+# 或者在 mysql 提示符内执行 source init.sql（依次加载上面两个脚本）
+# 注意：MySQL 8.4 及以上版本客户端默认关闭 source 等本地命令，需用 mysql --commands 进入提示符；
+#       本机实测 MySQL 26.10 使用 mysql --commands -u root -p 后执行 source init.sql 成功（8 张表，4 用户）。
 ```
 
 - `schema.sql` 会创建数据库 `campus_venue`、应用账号 `venue / venue123`（**需要执行账号有 CREATE USER 权限**）并重建 8 张表；若无法创建账号，可跳过脚本第 0 步，把 `application.yml` 的 `DB_USERNAME / DB_PASSWORD` 改为本机可用账号。
@@ -350,10 +356,10 @@ npm run dev        # 浏览器打开 http://localhost:5173
 ### 9.4 验证（可选，约 1 分钟）
 
 ```bash
-python scripts/api_test.py   # 需 Python 3.8+，无需第三方包
+python verify.py   # 需 Python 3.8+，无需第三方包
 ```
 
-脚本对 167 项接口行为逐项断言（认证、RBAC、越权、状态流转、参数校验、分页搜索、异常处理），结果打印成表格。**运行前请先重新执行 `schema.sql` 与 `data.sql`**，否则重复注册的用户会返回 409 导致前几项断言不成立。最近一次运行结果为 167 项全部通过，记录见 `docs/接口验证结果.txt`。
+脚本对 167 项接口行为逐项断言（认证、RBAC、越权、状态流转、参数校验、分页搜索、异常处理），结果打印成表格。**运行前请先重新执行 `schema.sql` 与 `data.sql`**，否则重复注册的用户会返回 409 导致前几项断言不成立。最近一次运行结果为 167 项全部通过，记录见 `docs/test.txt`。
 
 ## 10. 演示账号
 
@@ -375,6 +381,6 @@ python scripts/api_test.py   # 需 Python 3.8+，无需第三方包
 
 ## 12. AI 使用说明与核心提示词
 
-使用了对话式 AI 编码助手（WorkBuddy / DeepSeek-V4.1-Flash）辅助完成：SQL 脚本初稿、实体与 DTO/VO、控制器与服务层骨架、前端页面骨架、接口测试脚本、README/报告文字与示意图绘制脚本。**所有生成内容均在本地实际编译、建库、启动并用 `scripts/api_test.py` 逐项验证后修改定稿**。
+使用了对话式 AI 编码助手（WorkBuddy / DeepSeek-V4.1-Flash）辅助完成：SQL 脚本初稿、实体与 DTO/VO、控制器与服务层骨架、前端页面骨架、接口测试脚本、README/报告文字与示意图绘制脚本。**所有生成内容均在本地实际编译、建库、启动并用 `verify.py` 逐项验证后修改定稿**。
 
 完整的提示词原文（含每条对应的代码文件与我的修改说明）见 [`docs/prompts.md`](docs/prompts.md)。

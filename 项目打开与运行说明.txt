@@ -1,0 +1,76 @@
+﻿校园场地预约系统
+https://github.com/Zheng262/123
+
+本地运行
+
+下载并解压全部文件。下文的项目根目录指同时包含 backend、frontend、schema.sql、data.sql 和 verify.py 的文件夹。准备 JDK 17 或 21、MySQL 8 及以上；只演示后端接口时可不装 Node.js，需要浏览器演示页面时另备 Node.js 18 及以上；运行回归测试需 Python 3。IDEA 可使用内置 Maven，命令行方式需配置 Maven。首次下载依赖需联网。
+
+1. 初始化 MySQL（首次运行）
+
+选择独立的教学实例，账号需有建库建表权限。若已有同名 campus_venue 库，请先确认用途，不要重复执行初始化脚本。以下方式任选一种。
+
+- HeidiSQL 等客户端连接本机 MySQL，分别在两个查询页加载根目录的 schema.sql 和 data.sql，先后执行。刷新左侧数据库列表，展开 campus_venue 应有 8 张表。schema.sql 会创建 campus_venue 库、应用账号 venue / venue123（需要执行账号有 CREATE USER 权限；若跳过脚本第 0 步，请把 backend/src/main/resources/application.yml 中的账号改为本机可用账号），并按外键顺序重建 8 张表；data.sql 写入 3 个角色、25 项权限、44 条角色权限、4 个演示账号、6 个场地、6 张预约单和 12 条流转日志。
+- 命令行在项目根目录运行以下命令，输入本机数据库密码。
+
+mysql --commands -u root -p --default-character-set=utf8mb4
+
+进入 mysql 提示符后执行下列命令。init.sql 会依次加载上述两个脚本。
+
+source init.sql
+SHOW TABLES FROM campus_venue;
+
+说明：本机若为 MySQL 8.4 及以上版本，客户端默认关闭 source 等本地命令，需要带 --commands 参数进入（命令如上）；较老版本可省略 --commands。只用配置文件或图形客户端时，也可直接用命令行导入：mysql -u root -p --default-character-set=utf8mb4 < schema.sql 与 mysql -u root -p --default-character-set=utf8mb4 < data.sql。
+
+2. 启动后端（两种方式任选其一）
+
+方式一：IntelliJ IDEA
+
+1. 选择“文件 → 打开”，选中 backend/pom.xml，作为 Maven 项目打开。
+2. 打开“文件 → 项目结构”。在“项目”中选 JDK 17 或 21，语言级别选 17；在“模块”中确认后端模块的语言级别为 17 或继承项目的 17。pom.xml 已指定 Java 17。
+3. 右键 pom.xml，选择“Maven → 重新加载项目”。等待依赖下载及索引完成，外部库应包含 Spring Boot、Spring Security、MyBatis-Plus 等依赖。
+4. 打开 backend/src/main/java/com/wzut/venue/CampusVenueApplication.java。在“运行 → 编辑配置”中新建“应用程序”配置，主类填 com.wzut.venue.CampusVenueApplication，模块选后端模块。若本机 MySQL 账号不是脚本创建的 venue，可在“修改选项 → 环境变量”中填写：
+   - DB_USERNAME 填本机 MySQL 用户名，例如 root；不填时默认 venue。
+   - DB_PASSWORD 填本机 MySQL 密码；不填时默认 venue123。
+   数据库地址默认 localhost:3306，端口或库名不同请修改 backend/src/main/resources/application.yml 中的 spring.datasource.url。
+5. 应用并运行该配置，控制台出现 Started CampusVenueApplication 后保持运行，服务端口 8080。不要将本机数据库密码写入源码或提交仓库。
+
+方式二：命令行
+
+在项目根目录按实际连接信息调整并执行以下命令。不设置环境变量时，后端按 application.yml 默认的 venue / venue123 连接本机 3306 端口。
+
+PowerShell：
+$env:DB_USERNAME='root'
+$env:DB_PASSWORD=Read-Host '本机 MySQL 密码' -MaskInput
+mvn -f backend/pom.xml spring-boot:run
+
+若本机未单独安装 Maven，可用 IDEA 安装目录下的 plugins/maven/lib/maven3/bin/mvn.cmd 代替 mvn，或直接采用方式一。已打包的 jar 也可用 java -jar backend/target/campus-venue-backend.jar 启动（需先执行 mvn -f backend/pom.xml -DskipTests package）。
+
+3. 启动前端并登录
+
+前端为 Vite 构建的 Vue 3 演示页面，单独演示后端接口时可跳过本步，直接访问 http://localhost:8080/swagger-ui.html 调试接口。需要浏览器演示时在项目根目录另开终端执行以下命令并保持窗口开启。
+
+cd frontend
+npm install
+npm run dev
+
+浏览器打开 http://localhost:5173 ，使用第 10 节的账号登录。开发服务器已把 /api 代理到 http://localhost:8080，无需修改后端地址。演示顺序建议：student 在“场地列表”查看场地并在“我的预约”提交预约；approver 登录后在“预约审批”中通过、驳回或核销，并可查看流转日志；student 登录取消或修改待审批预约；student2 尝试访问他人预约时应被拒绝；admin 在“用户管理”“角色权限”中启用/禁用账号、分配角色、勾选权限保存。
+
+4. 常见问题
+
+- Java 代码标红：先检查项目 SDK 和模块语言级别。若依赖下载中断，恢复网络后在 Maven 工具窗口重新加载所有项目。在根目录执行 mvn -f backend/pom.xml compile 可单独检查编译结果。
+- 数据库连接失败：核对端口、账号、密码、campus_venue 库和 8 张表是否齐全。修改环境变量后重启后端。若 schema.sql 第 0 步创建 venue 账号失败，跳过该段并把连接账号改为 root 等本机账号。
+- 端口被占用：确认 8080（后端）或 5173（前端）是否已经运行，只保留一套服务。
+- 无法打开网页或页面能打开但请求失败：确认前端终端仍在运行且地址为 5173；检查后端 8080 是否正常。前端需通过 npm run dev 启动（已配置代理），直接双击 index.html 无法访问接口。
+- npm install 失败：检查 Node.js 版本与网络，可使用国内镜像 npm install --registry=https://registry.npmmirror.com。
+
+回归测试仅对教学库执行。脚本只使用 Python 标准库，在项目根目录执行 python verify.py，按 167 项断言逐条输出 PASS/FAIL 并统计合计。每轮会新增测试用户与预约记录，重复运行前请重新执行 init.sql 重置数据。终端启动的服务可用 Ctrl+C 停止。
+
+10 演示账号
+仅限隔离的演示环境。四个种子账号密码均为 123456，库中保存的是 BCrypt 哈希。
+
+|账号|身份|
+|---|---|
+|admin|超级管理员，全部权限|
+|approver|场地管理员（陈老师），可维护场地、审批、驳回、核销|
+|student|普通师生（林晨），可提交、修改、取消本人预约|
+|student2|普通师生（周悦），用于归属验证，不能操作他人预约|

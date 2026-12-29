@@ -7,10 +7,10 @@
 （非法跳转 409）、服务端分页与搜索、参数校验 400、全局异常 404 等。
 
 使用前提：
-  1. 已执行 sql/schema.sql 与 sql/data.sql（建议每次都重新执行，保证种子数据一致）；
-  2. 后端已启动在 http://localhost:8080。
+  1. 已在项目根目录执行 schema.sql 与 data.sql（或直接 source init.sql），保证种子数据一致；
+  2. 后端已启动在 http://localhost:8080（后端代码未改动）。
 
-运行： python scripts/api_test.py
+运行（项目根目录）： python verify.py
 """
 
 import json
